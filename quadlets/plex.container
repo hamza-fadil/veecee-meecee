@@ -10,9 +10,14 @@ Network=servarr.network
 NetworkAlias=plex
 SecurityLabelDisable=true
 EnvironmentFile=%h/.config/containers/systemd/plex.env
+Environment=ADVERTISE_IP=http://192.168.1.35:32400/
 AddDevice=/dev/dri/renderD128:/dev/dri/renderD128
 GroupAdd=keep-groups
 PublishPort=192.168.1.35:32400:32400/tcp
+PublishPort=192.168.1.35:32410:32410/udp
+PublishPort=192.168.1.35:32412:32412/udp
+PublishPort=192.168.1.35:32413:32413/udp
+PublishPort=192.168.1.35:32414:32414/udp
 Volume=/mnt/hdd1/plex/config:/config:rw
 Volume=/mnt/hdd1/movies:/movies:ro
 Volume=/mnt/hdd1/tv:/tv:ro

@@ -83,6 +83,8 @@ sources that explicitly allow downloading the files you request.
 
 Run `sudo ./scripts/open-firewall-lan.sh` to allow the service ports from
 `192.168.1.0/24` only. Edit its source CIDR and zone first if your LAN differs.
+The rule includes Plex's UDP GDM discovery ports (32410, 32412–32414), limited
+to that LAN subnet.
 
 For startup at boot and after logout, enable lingering for the service account:
 
@@ -175,6 +177,15 @@ Plex Quick Sync uses the host Intel `/dev/dri/renderD128` device. On this
 Fedora host, install `libva-intel-media-driver` and `libva-utils`, and ensure
 the account running rootless Podman has render-device access. Plex hardware
 transcoding also requires Plex Pass.
+
+Plex runs on the private Podman bridge with TCP 32400 published on the host.
+The Quadlet sets `ADVERTISE_IP=http://192.168.1.35:32400/` so Plex clients
+receive the reachable LAN address instead of a container-only address. Update
+that value whenever the server LAN IP changes. The UDP GDM ports are also
+published for local discovery. Keep the Shield on the same trusted LAN; guest
+Wi-Fi or client isolation can block direct access even when the server is
+advertising the right address. Plex's official bridge example uses this
+advertisement setting and the GDM UDP ports.
 
 On this Fedora server, finish Quick Sync setup with:
 
