@@ -122,6 +122,14 @@ lose it: Restic cannot restore an encrypted repository without it. The
 installer creates the repository directory but initializes the encrypted
 repository only after you enter a password.
 
+The installer enables a daily user-systemd timer for Zilean PostgreSQL. It
+replaces `/mnt/hdd1/zilean/backups/zilean-latest.dump` atomically and keeps it
+mode `0600`; Backrest reads it through `/source/zilean-db-dumps`. Run the
+backup once immediately with `systemctl --user start zilean-db-backup.service`,
+then verify the timer with `systemctl --user list-timers zilean-db-backup.timer`.
+Only the latest SQL dump is kept in the source directory; Backrest retains the
+historical snapshots according to its plan.
+
 Beszel is available on port 8090. Create its admin account, then use **Add
 System** and follow the UI instructions to pair the local agent. The initial
 setup requires a one-time generated token/key. The current Quadlet installs

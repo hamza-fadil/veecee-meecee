@@ -3,6 +3,7 @@ set -euo pipefail
 
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
+user_unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 env_path="$unit_dir/plex.env"
 arr_env_path="$unit_dir/servarr.env"
 rdt_env_path="$unit_dir/rdtclient.env"
@@ -31,7 +32,7 @@ if [[ -d "$zilean_pgdata_dir" ]] && [[ -n "$(find "$zilean_pgdata_dir" -mindepth
   zilean_pgdata_nonempty=yes
 fi
 
-mkdir -p "$unit_dir"
+mkdir -p "$unit_dir" "$user_unit_dir"
 mkdir -p /mnt/hdd1/{plex,sonarr,radarr,prowlarr,lidarr,rdtclient,seerr,autobrr}/config
 mkdir -p /mnt/hdd1/zilean/{data,pgdata,backups}
 mkdir -p /mnt/hdd1/homepage/config
@@ -48,6 +49,8 @@ ln -sfn /mnt/hdd1/zilean/backups "$backup_root/source/zilean-db-dumps"
 install -m 0644 "$repo_dir"/quadlets/*.container "$unit_dir/"
 install -m 0644 "$repo_dir"/quadlets/*.network "$unit_dir/"
 install -m 0644 "$repo_dir"/quadlets/homepage/*.yaml /mnt/hdd1/homepage/config/
+install -m 0644 "$repo_dir"/systemd/zilean-db-backup.{service,timer} "$user_unit_dir/"
+chmod 0755 "$repo_dir/scripts/backup-zilean-db.sh"
 
 if [[ ! -e "$env_path" ]]; then
   install -m 0600 "$repo_dir/quadlets/plex.env.example" "$env_path"
@@ -95,6 +98,7 @@ else
 fi
 
 systemctl --user daemon-reload
+systemctl --user enable --now zilean-db-backup.timer
 systemctl --user restart plex.service
 for service in sonarr radarr prowlarr lidarr flaresolverr rdtclient seerr autobrr homepage zilean-postgres zilean beszel backrest; do
   systemctl --user start "$service.service"
