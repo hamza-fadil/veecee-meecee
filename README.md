@@ -128,28 +128,65 @@ mode `0600`; Backrest reads it through `/source/zilean-db-dumps`. Run the
 backup once immediately with `systemctl --user start zilean-db-backup.service`,
 then verify the timer with `systemctl --user list-timers zilean-db-backup.timer`.
 Only the latest SQL dump is kept in the source directory; Backrest retains the
-historical snapshots according to its plan.
+historical snapshots according to its plan. Configure a retention/forget
+policy in Backrest to prune older snapshots. The Beszel Hub history and private
+Quadlet environment files are not included in this backup source; keep a
+separate secure copy of the environment files needed to reinstall.
 
 Beszel is available on port 8090. Create its admin account, then use **Add
-System** and follow the UI instructions to pair the local agent. The initial
-setup requires a one-time generated token/key. The current Quadlet installs
-the Hub; agent pairing depends on credentials generated after initial login.
+System** and follow the UI instructions to pair a binary agent. Install the
+agent using the [official agent installation guide](https://beszel.dev/guide/agent-installation)
+and keep its base systemd service's `HUB_URL`, `KEY`, and `TOKEN` private. Do
+not put those generated values in this repository. For rootless Podman
+container metrics and SMART data, copy
+`examples/beszel-agent.override.conf.example` to
+`/etc/systemd/system/beszel-agent.service.d/override.conf`:
 
-Plex Quick Sync uses the host Intel `/dev/dri/renderD128` device. The host
-needs `intel-media-driver`, and the account running rootless Podman must have
-render-device access. Plex hardware transcoding also requires Plex Pass.
+```sh
+sudo install -D -m 0644 examples/beszel-agent.override.conf.example \
+  /etc/systemd/system/beszel-agent.service.d/override.conf
+```
+
+Edit that file for the target account, Podman socket UID, and actual disk paths
+and types (`SMART_DEVICES` and `DeviceAllow`). Then reload systemd and restart
+the agent:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl restart beszel-agent
+```
+
+The override runs the binary agent as the account that owns Podman's socket,
+sets `DOCKER_HOST`, adds the `disk` supplementary group, grants `smartctl`'s
+required capabilities, and allows access to only the listed block devices.
+The disk group and `CAP_SYS_RAWIO`/`CAP_SYS_ADMIN` are powerful; keep this
+agent and its host permissions limited to trusted monitoring. Find actual
+device names and types with `lsblk -d -o NAME,MODEL,TRAN` and `smartctl --scan`.
+USB bridges may need a type such as `sat`; not every bridge passes SMART data
+through.
+
+Verify the applied settings with
+`systemctl show beszel-agent -p User -p SupplementaryGroups -p AmbientCapabilities -p DeviceAllow`
+and inspect agent errors with `journalctl -u beszel-agent -n 50 --no-pager`.
+Avoid including the full systemd environment in shared logs or screenshots; its
+base service contains the pairing token.
+
+Plex Quick Sync uses the host Intel `/dev/dri/renderD128` device. On this
+Fedora host, install `libva-intel-media-driver` and `libva-utils`, and ensure
+the account running rootless Podman has render-device access. Plex hardware
+transcoding also requires Plex Pass.
 
 On this Fedora server, finish Quick Sync setup with:
 
 ```sh
-sudo dnf install -y intel-media-driver libva-utils
+sudo dnf install -y libva-intel-media-driver libva-utils
 sudo usermod -aG render hfadil
 ```
 
 Then log out/in (or reboot) so the new group applies, restart Plex with
 `systemctl --user restart plex.service`, and enable hardware acceleration in
 Plex **Settings → Transcoder**. Quick Sync is passed through at
-`/dev/dri/renderD128`; the host driver is not currently installed.
+`/dev/dri/renderD128`. The Intel media driver is installed on this host.
 
 Allow the new dashboards through the LAN-only firewall rules with:
 
@@ -164,4 +201,8 @@ password on this host.
 Most Quadlets include an in-container HTTP health check with automatic restart
 after repeated failures. PostgreSQL uses `pg_isready`. Beszel's Hub image has
 no shell or HTTP probe utility, so it is monitored by the agent connection
-rather than an in-container check.
+rather than an in-container check. Zilean's probe checks that its HTTP server
+responds; it does not check the database or application readiness because the
+root path currently returns HTTP 404. Health checks run once a minute and
+restart a container after three failed checks. Check status with
+`podman ps --format "table {{.Names}}\t{{.Status}}"`.

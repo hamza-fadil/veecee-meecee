@@ -1,0 +1,26 @@
+# Install as /etc/systemd/system/beszel-agent.service.d/override.conf.
+# Adjust the account, UID, and device paths/types for the target server.
+# The base beszel-agent.service must keep its own HUB_URL, KEY, and TOKEN.
+
+[Service]
+# Run as the same account that owns rootless Podman and its API socket.
+User=hfadil
+
+# The API socket is user-owned; disk grants read access to the block devices.
+SupplementaryGroups=disk
+Environment=DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
+
+# smartctl needs raw I/O for SATA/SCSI and system admin access for NVMe.
+AmbientCapabilities=CAP_SYS_RAWIO CAP_SYS_ADMIN
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN
+
+# Override scan-detected device types where necessary. Check with smartctl --scan.
+Environment=SMART_DEVICES=/dev/sda:scsi,/dev/sdb:sat,/dev/sdc:sat,/dev/nvme0:nvme
+
+# Allow the agent service to open only the server's data disks for SMART reads.
+DeviceAllow=char-rtc r
+DeviceAllow=/dev/sda r
+DeviceAllow=/dev/sdb r
+DeviceAllow=/dev/sdc r
+DeviceAllow=/dev/nvme0 r
+DeviceAllow=/dev/nvme0n1 r
