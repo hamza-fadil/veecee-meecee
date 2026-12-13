@@ -30,6 +30,9 @@ containers share a private network and a common download path.
 | `/mnt/hdd1/seerr/config` | `/app/config` | Seerr database and settings |
 | `/mnt/hdd1/autobrr/config` | `/config` | Autobrr database and settings |
 | `/mnt/hdd1/beszel/data` | `/beszel_data` | Beszel monitoring history |
+| `/mnt/hdd1/seafile/shared` | `/shared` | Seafile libraries and server data |
+| `/mnt/hdd1/seafile/mariadb` | `/var/lib/mysql` | Seafile MariaDB database |
+| `/mnt/hdd1/seafile/backups` | Backrest source | Daily Seafile SQL dump |
 | `/mnt/hdd2/Backups/media-server/repository` | Restic repository | Encrypted server configuration backup |
 
 Edit the relevant `quadlets/*.container` file if the new host uses different
@@ -44,7 +47,7 @@ support, and the media directories above (or adjusted paths in the Quadlet).
 2. Review and edit the Quadlet paths, bind IP, and `quadlets/servarr.env.example`.
 3. Run `./scripts/install.sh` as the account that should own Plex.
 4. Open the LAN web UIs: Plex `:32400/web`, Sonarr `:8989`, Radarr `:7878`,
-   Prowlarr `:9696`, Lidarr `:8686`, Zilean API `:8181`, rdt-client `:6500`, Seerr `:5055`, Autobrr `:7474`, Homepage `:3000`, Beszel `:8090`, and Backrest `:9898`.
+   Prowlarr `:9696`, Lidarr `:8686`, Zilean API `:8181`, rdt-client `:6500`, Seerr `:5055`, Autobrr `:7474`, Homepage `:3000`, Beszel `:8090`, Backrest `:9898`, and Seafile `:8095`.
 5. In Seerr, sign in with Plex and connect Sonarr/Radarr using container
    addresses `http://sonarr:8989` and `http://radarr:7878`. Use the Plex
    container address `http://plex:32400`.
@@ -81,6 +84,14 @@ starts the generated services.
 Prowlarr indexers and automatic searches are configured in its UI. Add only
 sources that explicitly allow downloading the files you request.
 
+Open Seafile at `http://192.168.1.35:8095` and sign in as
+`admin@local.lan`. The installer generates the initial password in the
+private `~/.config/containers/systemd/seafile.env` file. Install a Seafile
+desktop sync or Drive client on each computer and use that same server URL.
+The [official download page](https://www.seafile.com/en/download/) has Windows,
+macOS, and Linux clients. This instance uses HTTP on the trusted LAN only; do
+not port-forward it to the internet.
+
 Run `sudo ./scripts/open-firewall-lan.sh` to allow the service ports from
 `192.168.1.0/24` only. Edit its source CIDR and zone first if your LAN differs.
 The rule includes Plex's UDP GDM discovery ports (32410, 32412–32414), limited
@@ -98,7 +109,10 @@ The install script generates the Zilean/PostgreSQL database password into
 `~/.config/containers/systemd/zilean.env` with mode `0600`; the same file is
 used by both containers. Back it up securely for reinstalls. Arr API keys,
 Plex claim tokens, and the Real-Debrid token remain in their respective app
-settings under `/mnt/hdd1/*/config`.
+settings under `/mnt/hdd1/*/config`. Seafile's generated database, JWT, and
+initial admin credentials are in `~/.config/containers/systemd/seafile.env`
+with mode `0600`; save a secure copy for recovery. To print only the initial
+admin password locally, run `grep '^INIT_SEAFILE_ADMIN_PASSWORD=' ~/.config/containers/systemd/seafile.env`.
 
 The Arr containers use `UserNS=keep-id`, so their UID/GID 1000 maps to the
 unprivileged host account. rdt-client runs as container UID/GID 0 with the
@@ -115,8 +129,8 @@ labeling for stronger container isolation.
 
 ## Backups and monitoring
 
-Backrest is bound to the LAN address on port 9898. It sees only the selected
-configuration sources through `/mnt/hdd2/Backups/media-server/source`; media
+Backrest is bound to the LAN address on port 9898. It receives the selected
+configuration and data directories as read-only mounts under `/source`; media
 files are excluded. In Backrest, create a local repository at
 `/repository`, set a strong repository password, and create a daily plan for
 `/source`. Store the repository password in a private password manager. Do not
@@ -133,7 +147,11 @@ Only the latest SQL dump is kept in the source directory; Backrest retains the
 historical snapshots according to its plan. Configure a retention/forget
 policy in Backrest to prune older snapshots. The Beszel Hub history and private
 Quadlet environment files are not included in this backup source; keep a
-separate secure copy of the environment files needed to reinstall.
+separate secure copy of the environment files needed to reinstall. Seafile's
+file store is mounted under `/source/seafile-data`, and its database is
+dumped daily to `/source/seafile-db-dumps`; the dump job briefly stops Seafile
+for a consistent database export. Both are included when the `/source` plan
+runs.
 
 Beszel is available on port 8090. Create its admin account, then use **Add
 System** and follow the UI instructions to pair a binary agent. Install the
@@ -205,7 +223,7 @@ Allow the new dashboards through the LAN-only firewall rules with:
 sudo ./scripts/open-firewall-lan.sh
 ```
 
-The script now includes ports 8090 (Beszel) and 9898 (Backrest). Firewall
+The script now includes ports 8090 (Beszel), 8095 (Seafile), and 9898 (Backrest). Firewall
 changes were not applied automatically because sudo requires an interactive
 password on this host.
 

@@ -16,3 +16,6 @@ layout:
   Server:
     style: row
     columns: 2
+  Files:
+    style: row
+    columns: 1

@@ -1,0 +1,8 @@
+[Unit]
+Description=Create a consistent Seafile MariaDB dump for Backrest
+After=podman-user-wait-network-online.service seafile-mariadb.service
+Requires=seafile-mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/plex-server/scripts/backup-seafile.sh

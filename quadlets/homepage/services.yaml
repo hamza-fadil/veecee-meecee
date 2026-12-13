@@ -40,6 +40,11 @@
         href: http://192.168.1.35:7474
         description: Release automation
         siteMonitor: http://autobrr:7474
+- Files:
+    - Seafile:
+        icon: seafile.png
+        href: http://192.168.1.35:8095
+        description: Personal file cloud and sync
 - Server:
     - Beszel:
         icon: beszel.png

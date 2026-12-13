@@ -1,0 +1,6 @@
+[Unit]
+Description=Private Seafile cloud network
+
+[Network]
+NetworkName=seafile-net
+Driver=bridge

@@ -1,0 +1,27 @@
+[Unit]
+Description=Seafile personal file cloud
+Requires=seafile-mariadb.service seafile-redis.service
+After=seafile-mariadb.service seafile-redis.service
+
+[Container]
+Image=docker.io/seafileltd/seafile-mc:13.0-latest
+ContainerName=seafile
+Network=seafile.network
+NetworkAlias=seafile
+EnvironmentFile=%h/.config/containers/systemd/seafile.env
+PublishPort=192.168.1.35:8095:80/tcp
+Volume=/mnt/hdd1/seafile/shared:/shared:rw
+SecurityLabelDisable=true
+HealthCmd=curl -fsS http://127.0.0.1:80/
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=3m
+HealthOnFailure=restart
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

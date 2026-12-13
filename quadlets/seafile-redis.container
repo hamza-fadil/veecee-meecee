@@ -1,0 +1,20 @@
+[Unit]
+Description=Redis cache for Seafile
+
+[Container]
+Image=docker.io/library/redis:7-alpine
+ContainerName=seafile-redis
+Network=seafile.network
+NetworkAlias=redis
+HealthCmd=redis-cli ping
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthOnFailure=restart
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

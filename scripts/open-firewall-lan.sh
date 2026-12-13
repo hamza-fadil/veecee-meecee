@@ -3,7 +3,7 @@ set -euo pipefail
 
 zone="${FIREWALL_ZONE:-FedoraServer}"
 lan_cidr="${LAN_CIDR:-192.168.1.0/24}"
-ports=(32400 8989 7878 9696 8686 6500 5055 7474 3000 8181 8090 9898)
+ports=(32400 8989 7878 9696 8686 6500 5055 7474 3000 8181 8090 9898 8095)
 udp_ports=(32410 32412 32413 32414)
 
 for port in "${ports[@]}"; do

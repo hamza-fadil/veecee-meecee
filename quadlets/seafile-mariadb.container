@@ -1,0 +1,25 @@
+[Unit]
+Description=MariaDB database for Seafile
+
+[Container]
+Image=docker.io/library/mariadb:10.11
+ContainerName=seafile-mariadb
+Network=seafile.network
+NetworkAlias=db
+NetworkAlias=seafile-mariadb
+EnvironmentFile=%h/.config/containers/systemd/seafile.env
+Volume=/mnt/hdd1/seafile/mariadb:/var/lib/mysql:rw
+SecurityLabelDisable=true
+HealthCmd=/usr/local/bin/healthcheck.sh --connect --mariadbupgrade --innodb_initialized
+HealthInterval=20s
+HealthStartPeriod=30s
+HealthTimeout=5s
+HealthRetries=10
+HealthOnFailure=restart
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
