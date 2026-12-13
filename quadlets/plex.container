@@ -18,6 +18,12 @@ Volume=/mnt/hdd1/movies:/movies:ro
 Volume=/mnt/hdd1/tv:/tv:ro
 Volume=/mnt/hdd1/anime:/anime:ro
 Volume=/mnt/hdd1/music:/music:ro
+HealthCmd=curl -fsS http://127.0.0.1:32400/identity
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

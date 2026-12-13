@@ -12,6 +12,12 @@ SecurityLabelDisable=true
 EnvironmentFile=%h/.config/containers/systemd/autobrr.env
 PublishPort=192.168.1.35:7474:7474/tcp
 Volume=/mnt/hdd1/autobrr/config:/config:rw
+HealthCmd=curl -fsS http://127.0.0.1:7474/
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

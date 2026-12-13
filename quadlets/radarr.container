@@ -13,6 +13,12 @@ PublishPort=192.168.1.35:7878:7878/tcp
 Volume=/mnt/hdd1/radarr/config:/config:rw
 Volume=/mnt/hdd1/movies:/movies:rw
 Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+HealthCmd=curl -fsS http://127.0.0.1:7878/ping
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

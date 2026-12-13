@@ -11,6 +11,12 @@ EnvironmentFile=%h/.config/containers/systemd/rdtclient.env
 PublishPort=192.168.1.35:6500:6500/tcp
 Volume=/mnt/hdd1/rdtclient/config:/data/db:rw
 Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+HealthCmd=curl -fsS http://127.0.0.1:6500/
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

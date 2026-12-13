@@ -13,6 +13,12 @@ PublishPort=192.168.1.35:8686:8686/tcp
 Volume=/mnt/hdd1/lidarr/config:/config:rw
 Volume=/mnt/hdd1/music:/music:rw
 Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+HealthCmd=curl -fsS http://127.0.0.1:8686/ping
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

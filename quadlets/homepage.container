@@ -9,6 +9,12 @@ PublishPort=192.168.1.35:3000:3000/tcp
 Environment=HOMEPAGE_ALLOWED_HOSTS=192.168.1.35:3000
 SecurityLabelDisable=true
 Volume=/mnt/hdd1/homepage/config:/app/config:rw
+HealthCmd=wget -q --tries=1 --spider http://127.0.0.1:3000/api/healthcheck
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

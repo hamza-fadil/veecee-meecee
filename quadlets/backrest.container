@@ -18,6 +18,12 @@ Volume=/mnt/hdd2/Backups/media-server/source:/source:ro
 Volume=/mnt/hdd2/Backups/media-server/repository:/repository:rw
 SecurityLabelDisable=true
 UserNS=keep-id
+HealthCmd=curl -fsS http://127.0.0.1:9898/
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

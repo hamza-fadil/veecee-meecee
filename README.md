@@ -160,3 +160,8 @@ sudo ./scripts/open-firewall-lan.sh
 The script now includes ports 8090 (Beszel) and 9898 (Backrest). Firewall
 changes were not applied automatically because sudo requires an interactive
 password on this host.
+
+Most Quadlets include an in-container HTTP health check with automatic restart
+after repeated failures. PostgreSQL uses `pg_isready`. Beszel's Hub image has
+no shell or HTTP probe utility, so it is monitored by the agent connection
+rather than an in-container check.

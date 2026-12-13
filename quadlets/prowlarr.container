@@ -11,6 +11,12 @@ SecurityLabelDisable=true
 EnvironmentFile=%h/.config/containers/systemd/servarr.env
 PublishPort=192.168.1.35:9696:9696/tcp
 Volume=/mnt/hdd1/prowlarr/config:/config:rw
+HealthCmd=curl -fsS http://127.0.0.1:9696/ping
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

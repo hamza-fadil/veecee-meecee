@@ -11,6 +11,12 @@ Environment=LOG_LEVEL=info
 Environment=LOG_HTML=false
 Environment=CAPTCHA_SOLVER=none
 Environment=TZ=Europe/Paris
+HealthCmd=curl -fsS http://127.0.0.1:8191/
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always

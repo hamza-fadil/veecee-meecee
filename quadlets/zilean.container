@@ -12,6 +12,12 @@ EnvironmentFile=%h/.config/containers/systemd/zilean.env
 Environment=Zilean__Dmm__EnableScraping=true
 Environment=Zilean__Dmm__MinimumScoreMatch=0.85
 Volume=/mnt/hdd1/zilean/data:/app/data:Z
+HealthCmd=curl -sS --max-time 5 -o /dev/null http://127.0.0.1:8181/
+HealthInterval=1m
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+HealthOnFailure=restart
 
 [Service]
 Restart=always
