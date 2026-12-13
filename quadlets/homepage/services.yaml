@@ -40,3 +40,14 @@
         href: http://192.168.1.35:7474
         description: Release automation
         siteMonitor: http://autobrr:7474
+- Server:
+    - Beszel:
+        icon: beszel.png
+        href: http://192.168.1.35:8090
+        description: Server and container monitoring
+        siteMonitor: http://beszel:8090
+    - Backrest:
+        icon: mdi-backup-restore
+        href: http://192.168.1.35:9898
+        description: Encrypted configuration backups
+        siteMonitor: http://backrest:9898

@@ -4,6 +4,8 @@ Rootless Podman Quadlet configuration for the media server.
 Homepage provides a LAN dashboard for Plex, Sonarr, Radarr, Prowlarr, Lidarr,
 rdt-client, Seerr, and Autobrr. Its service availability indicators update
 automatically; the dashboard links are configured in `quadlets/homepage/services.yaml`.
+Beszel provides system/container monitoring, and Backrest manages encrypted
+Restic backups of service configuration on `/mnt/hdd2`.
 FlareSolverr is available to Prowlarr over the private Podman network. The app
 containers share a private network and a common download path.
 
@@ -27,6 +29,8 @@ containers share a private network and a common download path.
 | `/mnt/hdd1/downloads/rdt` | `/data/downloads` | Shared rdt-client/Arr downloads |
 | `/mnt/hdd1/seerr/config` | `/app/config` | Seerr database and settings |
 | `/mnt/hdd1/autobrr/config` | `/config` | Autobrr database and settings |
+| `/mnt/hdd1/beszel/data` | `/beszel_data` | Beszel monitoring history |
+| `/mnt/hdd2/Backups/media-server/repository` | Restic repository | Encrypted server configuration backup |
 
 Edit the relevant `quadlets/*.container` file if the new host uses different
 paths or IP.
@@ -40,7 +44,7 @@ support, and the media directories above (or adjusted paths in the Quadlet).
 2. Review and edit the Quadlet paths, bind IP, and `quadlets/servarr.env.example`.
 3. Run `./scripts/install.sh` as the account that should own Plex.
 4. Open the LAN web UIs: Plex `:32400/web`, Sonarr `:8989`, Radarr `:7878`,
-   Prowlarr `:9696`, Lidarr `:8686`, Zilean API `:8181`, rdt-client `:6500`, Seerr `:5055`, Autobrr `:7474`, and Homepage `:3000`.
+   Prowlarr `:9696`, Lidarr `:8686`, Zilean API `:8181`, rdt-client `:6500`, Seerr `:5055`, Autobrr `:7474`, Homepage `:3000`, Beszel `:8090`, and Backrest `:9898`.
 5. In Seerr, sign in with Plex and connect Sonarr/Radarr using container
    addresses `http://sonarr:8989` and `http://radarr:7878`. Use the Plex
    container address `http://plex:32400`.
@@ -77,7 +81,7 @@ starts the generated services.
 Prowlarr indexers and automatic searches are configured in its UI. Add only
 sources that explicitly allow downloading the files you request.
 
-Run `sudo ./scripts/open-firewall-lan.sh` to allow the ten service ports from
+Run `sudo ./scripts/open-firewall-lan.sh` to allow the service ports from
 `192.168.1.0/24` only. Edit its source CIDR and zone first if your LAN differs.
 
 For startup at boot and after logout, enable lingering for the service account:
@@ -106,3 +110,45 @@ folders are read-only; Sonarr and Radarr have write access to their own library
 folders to import authorized media. Keep this setting only if the new host has
 the same SELinux and filesystem constraints; otherwise prefer normal SELinux
 labeling for stronger container isolation.
+
+## Backups and monitoring
+
+Backrest is bound to the LAN address on port 9898. It sees only the selected
+configuration sources through `/mnt/hdd2/Backups/media-server/source`; media
+files are excluded. In Backrest, create a local repository at
+`/repository`, set a strong repository password, and create a daily plan for
+`/source`. Store the repository password in a private password manager. Do not
+lose it: Restic cannot restore an encrypted repository without it. The
+installer creates the repository directory but initializes the encrypted
+repository only after you enter a password.
+
+Beszel is available on port 8090. Create its admin account, then use **Add
+System** and follow the UI instructions to pair the local agent. The initial
+setup requires a one-time generated token/key. The current Quadlet installs
+the Hub; agent pairing depends on credentials generated after initial login.
+
+Plex Quick Sync uses the host Intel `/dev/dri/renderD128` device. The host
+needs `intel-media-driver`, and the account running rootless Podman must have
+render-device access. Plex hardware transcoding also requires Plex Pass.
+
+On this Fedora server, finish Quick Sync setup with:
+
+```sh
+sudo dnf install -y intel-media-driver libva-utils
+sudo usermod -aG render hfadil
+```
+
+Then log out/in (or reboot) so the new group applies, restart Plex with
+`systemctl --user restart plex.service`, and enable hardware acceleration in
+Plex **Settings → Transcoder**. Quick Sync is passed through at
+`/dev/dri/renderD128`; the host driver is not currently installed.
+
+Allow the new dashboards through the LAN-only firewall rules with:
+
+```sh
+sudo ./scripts/open-firewall-lan.sh
+```
+
+The script now includes ports 8090 (Beszel) and 9898 (Backrest). Firewall
+changes were not applied automatically because sudo requires an interactive
+password on this host.

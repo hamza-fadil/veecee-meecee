@@ -1,0 +1,17 @@
+[Unit]
+Description=Beszel monitoring hub
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=docker.io/henrygd/beszel:latest
+ContainerName=beszel
+PublishPort=192.168.1.35:8090:8090/tcp
+Volume=/mnt/hdd1/beszel/data:/beszel_data:rw
+SecurityLabelDisable=true
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

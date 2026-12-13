@@ -1,0 +1,26 @@
+[Unit]
+Description=Backrest encrypted backup manager
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=ghcr.io/garethgeorge/backrest:latest
+ContainerName=backrest
+PublishPort=192.168.1.35:9898:9898/tcp
+Environment=BACKREST_DATA=/data
+Environment=BACKREST_CONFIG=/config/config.json
+Environment=XDG_CACHE_HOME=/cache
+Environment=TMPDIR=/tmp
+Volume=/mnt/hdd2/Backups/media-server/backrest/data:/data:rw
+Volume=/mnt/hdd2/Backups/media-server/backrest/config:/config:rw
+Volume=/mnt/hdd2/Backups/media-server/backrest/cache:/cache:rw
+Volume=/mnt/hdd2/Backups/media-server/source:/source:ro
+Volume=/mnt/hdd2/Backups/media-server/repository:/repository:rw
+SecurityLabelDisable=true
+UserNS=keep-id
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
