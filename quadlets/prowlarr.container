@@ -1,0 +1,20 @@
+[Unit]
+Description=Prowlarr Indexer Manager
+
+[Container]
+Image=lscr.io/linuxserver/prowlarr:latest
+ContainerName=prowlarr
+UserNS=keep-id
+Network=servarr.network
+NetworkAlias=prowlarr
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/servarr.env
+PublishPort=192.168.1.35:9696:9696/tcp
+Volume=/mnt/hdd1/prowlarr/config:/config:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

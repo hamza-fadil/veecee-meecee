@@ -1,0 +1,23 @@
+[Unit]
+Description=Sonarr TV Library Manager
+
+[Container]
+Image=lscr.io/linuxserver/sonarr:latest
+ContainerName=sonarr
+UserNS=keep-id
+Network=servarr.network
+NetworkAlias=sonarr
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/servarr.env
+PublishPort=192.168.1.35:8989:8989/tcp
+Volume=/mnt/hdd1/sonarr/config:/config:rw
+Volume=/mnt/hdd1/tv:/tv:rw
+Volume=/mnt/hdd1/anime:/anime:rw
+Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

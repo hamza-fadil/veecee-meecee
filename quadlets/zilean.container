@@ -1,0 +1,20 @@
+[Unit]
+Description=Zilean Debrid Indexer
+After=network-online.target zilean-postgres.service
+Requires=zilean-postgres.service
+
+[Container]
+Image=docker.io/ipromknight/zilean:latest
+ContainerName=zilean
+Network=servarr.network
+PublishPort=192.168.1.35:8181:8181/tcp
+EnvironmentFile=%h/.config/containers/systemd/zilean.env
+Environment=Zilean__Dmm__EnableScraping=true
+Environment=Zilean__Dmm__MinimumScoreMatch=0.85
+Volume=/mnt/hdd1/zilean/data:/app/data:Z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=Radarr Movie Library Manager
+
+[Container]
+Image=lscr.io/linuxserver/radarr:latest
+ContainerName=radarr
+UserNS=keep-id
+Network=servarr.network
+NetworkAlias=radarr
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/servarr.env
+PublishPort=192.168.1.35:7878:7878/tcp
+Volume=/mnt/hdd1/radarr/config:/config:rw
+Volume=/mnt/hdd1/movies:/movies:rw
+Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

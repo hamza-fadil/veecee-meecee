@@ -1,0 +1,42 @@
+- Media:
+    - Plex:
+        icon: plex.png
+        href: http://192.168.1.35:32400/web
+        description: Media server
+        siteMonitor: http://plex:32400
+    - Seerr:
+        icon: seerr.png
+        href: http://192.168.1.35:5055
+        description: Media requests
+        siteMonitor: http://seerr:5055
+- Library:
+    - Sonarr:
+        icon: sonarr.png
+        href: http://192.168.1.35:8989
+        description: TV and anime
+        siteMonitor: http://sonarr:8989
+    - Radarr:
+        icon: radarr.png
+        href: http://192.168.1.35:7878
+        description: Movies
+        siteMonitor: http://radarr:7878
+    - Lidarr:
+        icon: lidarr.png
+        href: http://192.168.1.35:8686
+        description: Music
+        siteMonitor: http://lidarr:8686
+- Tools:
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://192.168.1.35:9696
+        description: Indexer manager
+        siteMonitor: http://prowlarr:9696
+    - rdt-client:
+        icon: mdi-cloud-download
+        href: http://192.168.1.35:6500
+        description: Real-Debrid download client
+    - Autobrr:
+        icon: autobrr.png
+        href: http://192.168.1.35:7474
+        description: Release automation
+        siteMonitor: http://autobrr:7474

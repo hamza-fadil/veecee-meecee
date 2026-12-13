@@ -1,0 +1,22 @@
+[Unit]
+Description=Lidarr Music Library Manager
+
+[Container]
+Image=lscr.io/linuxserver/lidarr:latest
+ContainerName=lidarr
+UserNS=keep-id
+Network=servarr.network
+NetworkAlias=lidarr
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/servarr.env
+PublishPort=192.168.1.35:8686:8686/tcp
+Volume=/mnt/hdd1/lidarr/config:/config:rw
+Volume=/mnt/hdd1/music:/music:rw
+Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

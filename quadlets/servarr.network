@@ -1,0 +1,6 @@
+[Unit]
+Description=Private media automation network
+
+[Network]
+NetworkName=media-net
+Driver=bridge

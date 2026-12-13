@@ -1,0 +1,8 @@
+# Private runtime settings; *.env.example files remain tracked.
+*.env
+*.secret
+secrets/
+
+# Editor and OS noise
+.DS_Store
+*~

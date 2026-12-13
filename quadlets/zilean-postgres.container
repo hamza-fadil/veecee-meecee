@@ -1,0 +1,21 @@
+[Unit]
+Description=PostgreSQL Database for Zilean
+After=network-online.target servarr.network
+Requires=servarr.network
+
+[Container]
+Image=docker.io/library/postgres:16-alpine
+ContainerName=zilean-postgres
+Network=servarr.network
+EnvironmentFile=%h/.config/containers/systemd/zilean.env
+Volume=/mnt/hdd1/zilean/pgdata:/var/lib/postgresql/data:Z
+HealthCmd=pg_isready -U zilean -d zilean
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=Real-Debrid Download Client Proxy
+
+[Container]
+Image=docker.io/rogerfar/rdtclient:latest
+ContainerName=rdtclient
+Network=servarr.network
+NetworkAlias=rdtclient
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/rdtclient.env
+PublishPort=192.168.1.35:6500:6500/tcp
+Volume=/mnt/hdd1/rdtclient/config:/data/db:rw
+Volume=/mnt/hdd1/downloads/rdt:/data/downloads:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=Plex Media Server
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=docker.io/plexinc/pms-docker:latest
+ContainerName=plex
+Network=servarr.network
+NetworkAlias=plex
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/plex.env
+PublishPort=192.168.1.35:32400:32400/tcp
+Volume=/mnt/hdd1/plex/config:/config:rw
+Volume=/mnt/hdd1/movies:/movies:ro
+Volume=/mnt/hdd1/tv:/tv:ro
+Volume=/mnt/hdd1/anime:/anime:ro
+Volume=/mnt/hdd1/music:/music:ro
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

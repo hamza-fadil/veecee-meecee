@@ -1,0 +1,20 @@
+[Unit]
+Description=FlareSolverr Browser Challenge Proxy
+
+[Container]
+Image=ghcr.io/flaresolverr/flaresolverr:latest
+ContainerName=flaresolverr
+Network=servarr.network
+NetworkAlias=flaresolverr
+PublishPort=127.0.0.1:8191:8191/tcp
+Environment=LOG_LEVEL=info
+Environment=LOG_HTML=false
+Environment=CAPTCHA_SOLVER=none
+Environment=TZ=Europe/Paris
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

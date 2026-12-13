@@ -1,0 +1,18 @@
+[Unit]
+Description=Homepage Media Services Dashboard
+
+[Container]
+Image=ghcr.io/gethomepage/homepage:latest
+ContainerName=homepage
+Network=servarr.network
+PublishPort=192.168.1.35:3000:3000/tcp
+Environment=HOMEPAGE_ALLOWED_HOSTS=192.168.1.35:3000
+SecurityLabelDisable=true
+Volume=/mnt/hdd1/homepage/config:/app/config:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

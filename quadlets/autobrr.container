@@ -1,0 +1,21 @@
+[Unit]
+Description=Autobrr Release Automation
+
+[Container]
+Image=ghcr.io/autobrr/autobrr:latest
+ContainerName=autobrr
+UserNS=keep-id
+User=1000:1000
+Network=servarr.network
+NetworkAlias=autobrr
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/containers/systemd/autobrr.env
+PublishPort=192.168.1.35:7474:7474/tcp
+Volume=/mnt/hdd1/autobrr/config:/config:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
